@@ -31,7 +31,7 @@ function AccountPage() {
       <div className="space-y-3">
         <section className="rounded-2xl border border-border/60 bg-card p-4">
           <p className="text-xs text-muted-foreground">البريد الإلكتروني</p>
-          <p dir="ltr" className="mt-1 text-sm font-medium">
+          <p dir="ltr" className="mt-1 break-all text-sm font-medium">
             {user?.email ?? "—"}
           </p>
         </section>

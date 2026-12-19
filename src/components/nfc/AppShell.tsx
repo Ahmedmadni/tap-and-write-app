@@ -27,7 +27,7 @@ export function AppShell({
           {back && (
             <Link
               to="/"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-secondary-foreground transition hover:bg-secondary/70"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground transition hover:bg-secondary/70"
               aria-label="رجوع"
             >
               <ArrowRight className="h-4 w-4" />
@@ -39,7 +39,7 @@ export function AppShell({
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-md px-4 pt-5">
+      <main className="mx-auto min-w-0 max-w-md px-4 pt-5">
         {children}
         <AppFooter adsDisabled={adsDisabled} />
       </main>

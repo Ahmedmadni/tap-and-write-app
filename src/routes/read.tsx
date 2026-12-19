@@ -108,7 +108,8 @@ function ReadPage() {
               <p className="font-mono text-sm break-all">{result.serialNumber}</p>
               <button
                 onClick={() => navigator.clipboard?.writeText(result.serialNumber)}
-                className="shrink-0 rounded-md bg-secondary p-1.5 text-muted-foreground hover:text-foreground"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-secondary text-muted-foreground hover:text-foreground"
+                aria-label="نسخ المعرف الفريد للبطاقة"
                 title="نسخ UID"
               >
                 <Copy className="h-3.5 w-3.5" />

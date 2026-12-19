@@ -143,8 +143,28 @@
     border-color: var(--color-border);
   }
 
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+}
+
+/* وصول موحّد: تركيز ظاهر وأهداف لمس لا تقل عن 44px. */
+:where(a, button, [role="button"], input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select, summary, label:has(> input[type="checkbox"]), label:has(> input[type="radio"])) {
+  min-block-size: 2.75rem;
+}
+
+:where(button, [role="button"]) {
+  min-inline-size: 2.75rem;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
 }

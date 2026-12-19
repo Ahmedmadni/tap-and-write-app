@@ -35,8 +35,8 @@ function Home() {
   return (
     <div dir="rtl" className="min-h-screen bg-background text-foreground">
       <header className="px-4 pt-10 pb-6">
-        <div className="mx-auto flex max-w-md items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-md flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary/60 text-primary-foreground shadow-lg shadow-primary/30">
               <Nfc className="h-6 w-6" />
             </div>
@@ -49,21 +49,21 @@ function Home() {
             <Link
               to="/analyze"
               aria-label="تحليل ذكي"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/70"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/70"
             >
               <Sparkles className="h-4 w-4" />
             </Link>
             <Link
               to="/history"
               aria-label="السجل"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/70"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/70"
             >
               <History className="h-4 w-4" />
             </Link>
             <Link
               to="/settings"
               aria-label="الإعدادات"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/70"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/70"
             >
               <Settings className="h-4 w-4" />
             </Link>

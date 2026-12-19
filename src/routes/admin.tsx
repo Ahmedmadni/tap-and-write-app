@@ -124,8 +124,8 @@ function AdminPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex flex-1 items-center gap-2 rounded-xl border border-border bg-card px-3 py-2">
-            <Search className="h-4 w-4 text-muted-foreground" />
+          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-border bg-card px-3 py-2">
+            <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -135,7 +135,7 @@ function AdminPage() {
           </div>
           <button
             onClick={() => void load()}
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-secondary-foreground"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground"
             aria-label="تحديث"
           >
             <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} />

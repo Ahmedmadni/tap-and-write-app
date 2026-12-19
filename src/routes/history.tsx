@@ -321,11 +321,11 @@ function HistoryPage() {
                 e.pinned ? "border-primary/40" : "border-border/60"
               } ${isSelected ? "ring-2 ring-primary" : ""}`}
             >
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {selectMode && (
                   <button
                     onClick={() => toggleSelect(e.id)}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-primary"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-primary"
                     aria-label="تحديد"
                   >
                     {isSelected ? (
@@ -335,10 +335,10 @@ function HistoryPage() {
                     )}
                   </button>
                 )}
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <Icon className="h-4 w-4" />
                 </div>
-                <div className="flex-1">
+                <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1.5 text-sm font-medium">
                     {LABELS[e.type]}
                     {e.pinned && <Pin className="h-3 w-3 fill-primary text-primary" />}
@@ -348,7 +348,7 @@ function HistoryPage() {
                   </p>
                 </div>
                 {!selectMode && (
-                  <div className="flex items-center gap-1">
+                  <div className="flex flex-wrap items-center gap-1">
                     <IconBtn
                       onClick={() => togglePin(e)}
                       label={e.pinned ? "إلغاء التثبيت" : "تثبيت"}
@@ -453,7 +453,7 @@ function IconBtn({
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+      className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-secondary hover:text-foreground"
     >
       {children}
     </button>
