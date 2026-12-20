@@ -87,12 +87,12 @@ function ReadPage() {
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-base font-semibold text-primary-foreground shadow-lg shadow-primary/30 transition active:scale-[0.98]"
         >
           <ScanLine className="h-5 w-5" />
-          ابدأ المسح
+          {error ? "إعادة المحاولة" : "ابدأ المسح"}
         </button>
       )}
 
       {error && (
-        <p className="mt-4 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm">
+        <p role="alert" className="mt-4 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm">
           {error}
         </p>
       )}
