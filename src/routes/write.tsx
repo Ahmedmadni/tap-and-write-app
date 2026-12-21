@@ -236,6 +236,7 @@ function WritePage() {
           <div key={d.id} className="rounded-2xl border border-border/60 bg-card p-4">
             <div className="mb-3 flex items-center justify-between gap-2">
               <select
+                aria-label="نوع السجل"
                 className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
                 value={d.kind}
                 onChange={(e) => updateAt(i, { ...d, kind: e.target.value as RecordKind })}
@@ -271,6 +272,7 @@ function WritePage() {
               الحجم: <span className="text-foreground">{size}</span> / {preset.capacity} بايت
             </span>
             <select
+              aria-label="نوع البطاقة"
               className="rounded-lg border border-border bg-background px-2 py-1 text-xs"
               value={chip}
               onChange={(e) => setChip(e.target.value)}
