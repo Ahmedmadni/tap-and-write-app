@@ -299,7 +299,7 @@ function WritePage() {
         </label>
 
         {error && (
-          <p className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm">{error}</p>
+          <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm">{error}</p>
         )}
         {done && (
           <p className="flex items-center gap-2 rounded-xl border border-green-500/40 bg-green-500/10 p-3 text-sm">
@@ -311,7 +311,7 @@ function WritePage() {
           onClick={start}
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-base font-semibold text-primary-foreground shadow-lg shadow-primary/30 active:scale-[0.98]"
         >
-          <Send className="h-5 w-5" /> الكتابة على البطاقة
+          <Send className="h-5 w-5" /> {error ? "إعادة محاولة الكتابة" : "الكتابة على البطاقة"}
         </button>
       </div>
 
