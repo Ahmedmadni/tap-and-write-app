@@ -304,7 +304,7 @@ function WritePage() {
           <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm">{error}</p>
         )}
         {done && (
-          <p className="flex items-center gap-2 rounded-xl border border-green-500/40 bg-green-500/10 p-3 text-sm">
+          <p role="status" className="flex items-center gap-2 rounded-xl border border-green-500/40 bg-green-500/10 p-3 text-sm">
             <CheckCircle2 className="h-4 w-4 text-green-500" /> تمت الكتابة بنجاح.
           </p>
         )}
