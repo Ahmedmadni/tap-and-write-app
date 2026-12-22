@@ -60,7 +60,11 @@ function ErasePage() {
         سيتم استبدال محتوى البطاقة بسجل NDEF فارغ. لا يمكن استرجاع المحتوى القديم بعد ذلك.
       </div>
 
-      {error && <p className="mt-4 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-4 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm">
+          {error}
+        </p>
+      )}
       {done && (
         <p className="mt-4 flex items-center gap-2 rounded-xl border border-green-500/40 bg-green-500/10 p-3 text-sm">
           <CheckCircle2 className="h-4 w-4 text-green-500" /> تمت التهيئة بنجاح.
@@ -71,7 +75,7 @@ function ErasePage() {
         onClick={run}
         className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-base font-semibold text-primary-foreground shadow-lg shadow-primary/30 active:scale-[0.98]"
       >
-        <Eraser className="h-5 w-5" /> ابدأ التهيئة
+        <Eraser className="h-5 w-5" /> {error ? "إعادة محاولة التهيئة" : "ابدأ التهيئة"}
       </button>
 
       {busy && (
