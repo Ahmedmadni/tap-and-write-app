@@ -82,7 +82,11 @@ export function NfcHero3D() {
   }
 
   return (
-    <div className="relative h-48 w-full overflow-hidden rounded-3xl border border-border/60 bg-gradient-to-br from-primary/10 via-background to-primary/5">
+    <div
+      role="img"
+      aria-label="رسم ثلاثي الأبعاد لبطاقة NFC داكنة تحمل شريحة ذهبية وموجات اتصال زرقاء"
+      className="relative h-48 w-full overflow-hidden rounded-3xl border border-border/60 bg-gradient-to-br from-primary/10 via-background to-primary/5"
+    >
       <Canvas
         camera={{ position: [0, 0.6, 4.2], fov: 45 }}
         dpr={[1, 2]}
