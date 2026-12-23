@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Edit3, Plus, Trash2, Send, CheckCircle2 } from "lucide-react";
+import { Edit3, Plus, Trash2, Send, CheckCircle2, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/nfc/AppShell";
 import { ScanOverlay } from "@/components/nfc/ScanOverlay";
@@ -311,9 +311,11 @@ function WritePage() {
 
         <button
           onClick={start}
+          disabled={writing}
+          aria-busy={writing}
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-base font-semibold text-primary-foreground shadow-lg shadow-primary/30 active:scale-[0.98]"
         >
-          <Send className="h-5 w-5" /> {error ? "إعادة محاولة الكتابة" : "الكتابة على البطاقة"}
+          {writing ? <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin motion-reduce:animate-none" /> : <Send className="h-5 w-5" />} {error ? "إعادة محاولة الكتابة" : "الكتابة على البطاقة"}
         </button>
       </div>
 
