@@ -74,7 +74,11 @@ function LockPage() {
         أفهم أن البطاقة ستصبح للقراءة فقط بشكل دائم.
       </label>
 
-      {error && <p className="mt-4 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-4 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm">
+          {error}
+        </p>
+      )}
       {done && (
         <p className="mt-4 flex items-center gap-2 rounded-xl border border-green-500/40 bg-green-500/10 p-3 text-sm">
           <CheckCircle2 className="h-4 w-4 text-green-500" /> تم قفل البطاقة.
@@ -86,7 +90,7 @@ function LockPage() {
         disabled={!confirmed}
         className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-destructive py-4 text-base font-semibold text-destructive-foreground shadow-lg shadow-destructive/30 active:scale-[0.98] disabled:opacity-50"
       >
-        <Lock className="h-5 w-5" /> قفل نهائي
+        <Lock className="h-5 w-5" /> {error ? "إعادة محاولة القفل" : "قفل نهائي"}
       </button>
 
       {busy && (
