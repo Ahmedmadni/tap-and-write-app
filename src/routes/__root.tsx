@@ -89,7 +89,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:site", content: "@Lovable" },
       { name: "theme-color", content: "#0a0f1e" },
       { name: "twitter:title", content: "NFC PRO — قراءة وكتابة بطاقات NFC" },
-      { name: "twitter:description", content: "NFC Buddy reads and rewrites data on NFC-enabled cards and devices." },
+      { name: "twitter:description", content: "قراءة وكتابة وتهيئة وقفل بطاقات NFC وحفظ سجل العمليات محلياً." },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
