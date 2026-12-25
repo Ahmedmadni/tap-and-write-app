@@ -196,6 +196,7 @@ function HistoryPage() {
         <div className="relative">
           <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
+            aria-label="بحث في السجل"
             className="w-full rounded-xl border border-border bg-background py-2.5 pr-10 pl-3 text-sm outline-none focus:border-primary"
             placeholder="ابحث في السجل…"
             value={q}
