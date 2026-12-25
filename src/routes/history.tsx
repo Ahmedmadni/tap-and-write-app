@@ -258,7 +258,7 @@ function HistoryPage() {
               {items && items.length > 0 && (
                 <button
                   onClick={clear}
-                  className="ml-auto flex items-center gap-1.5 rounded-xl bg-destructive/10 px-3 py-1.5 text-xs text-destructive"
+                  className="ms-auto flex items-center gap-1.5 rounded-xl bg-destructive/10 px-3 py-1.5 text-xs text-destructive"
                 >
                   <Trash2 className="h-3.5 w-3.5" /> مسح الكل
                 </button>
@@ -287,7 +287,7 @@ function HistoryPage() {
               <button
                 onClick={deleteSelected}
                 disabled={selected.size === 0}
-                className="ml-auto flex items-center gap-1.5 rounded-xl bg-destructive px-3 py-1.5 text-xs text-destructive-foreground disabled:opacity-40"
+                className="ms-auto flex items-center gap-1.5 rounded-xl bg-destructive px-3 py-1.5 text-xs text-destructive-foreground disabled:opacity-40"
               >
                 <Trash2 className="h-3.5 w-3.5" /> حذف ({selected.size})
               </button>
