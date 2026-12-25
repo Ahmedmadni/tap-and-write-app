@@ -63,7 +63,7 @@ function AnalyzePage() {
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3 font-semibold text-primary-foreground disabled:opacity-50"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldAlert className="h-4 w-4" />}
-          {busy ? "جارٍ التحليل…" : "حلّل البيانات"}
+          {busy ? "جارٍ التحليل…" : error ? "إعادة المحاولة" : "حلّل البيانات"}
         </button>
         {error && (
           <div className="rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">{error}</div>
