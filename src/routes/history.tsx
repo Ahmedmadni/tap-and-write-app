@@ -29,6 +29,8 @@ import {
   type HistoryEntry,
 } from "@/lib/storage/history";
 
+import { mergeHistoryImport, parseHistoryImport } from "@/lib/storage/history-import";
+
 export const Route = createFileRoute("/history")({
   head: () => ({
     meta: [
@@ -51,6 +53,7 @@ function HistoryPage() {
   const navigate = useNavigate();
   const [items, setItems] = useState<HistoryEntry[] | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
+  const [importError, setImportError] = useState(false);
   const [q, setQ] = useState("");
   const [editingNote, setEditingNote] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState("");
@@ -101,16 +104,14 @@ function HistoryPage() {
   }
 
   async function importJson(file: File) {
+    setImportError(false);
     try {
-      const parsed = JSON.parse(await file.text()) as HistoryEntry[];
-      if (!Array.isArray(parsed)) throw new Error("bad file");
-      const merged = [...parsed, ...(items || [])];
-      const seen = new Set<string>();
-      const out = merged.filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true)));
-      await saveHistory(out);
+      const imported = parseHistoryImport(await file.text());
+      const existing = await loadHistory();
+      await saveHistory(mergeHistoryImport(imported, existing));
       setItems(await loadHistory());
     } catch {
-      alert("ملف غير صالح.");
+      setImportError(true);
     }
   }
 
@@ -219,6 +220,12 @@ function HistoryPage() {
             </button>
           ))}
         </div>
+
+        {importError && (
+          <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm">
+            ملف سجل غير صالح. لم يتم استيراده؛ راجع صيغة النسخة الاحتياطية.
+          </p>
+        )}
 
         <div className="flex flex-wrap gap-2">
           {!selectMode && (
