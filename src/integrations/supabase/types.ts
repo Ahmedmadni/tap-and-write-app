@@ -114,6 +114,18 @@ export type Database = {
         Returns: boolean
       }
       is_premium: { Args: { _user_id: string }; Returns: boolean }
+      record_verified_play_purchase: {
+        Args: {
+          _user_id: string
+          _purchase_token: string
+          _linked_token: string | null
+          _plan: string
+          _status: string
+          _expiry: string
+          _note: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "user"

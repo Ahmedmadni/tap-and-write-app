@@ -23,5 +23,7 @@ export const PLAN_AMOUNT_USD: Record<PlanKey, number> = {
 
 /** استنتاج الخطة من معرّف الخطة الأساسية القادم من Google Play. */
 export function planFromBasePlan(basePlanId: string | null | undefined): PlanKey {
-  return basePlanId === PLAY_BASE_PLANS.monthly ? "monthly" : "yearly";
+  if (basePlanId === PLAY_BASE_PLANS.monthly) return "monthly";
+  if (basePlanId === PLAY_BASE_PLANS.yearly) return "yearly";
+  throw new Error("خطة اشتراك Google Play غير معروفة");
 }

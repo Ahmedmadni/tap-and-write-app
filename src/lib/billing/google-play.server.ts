@@ -5,6 +5,7 @@
  * (مفتاح حساب خدمة JSON مرتبط بحساب Google Play وله صلاحية "View financial data / Manage orders").
  */
 import { PLAY_PACKAGE_NAME } from "./products";
+import { normalizePlaySubscription, type PlaySubscriptionState } from "./play-state";
 
 interface ServiceAccount {
   client_email: string;
@@ -76,19 +77,10 @@ async function getAccessToken(): Promise<string> {
       assertion,
     }),
   });
-  if (!res.ok) throw new Error(`فشل مصادقة Google: ${res.status} ${await res.text()}`);
+  if (!res.ok) throw new Error(`فشل مصادقة Google: ${res.status}`);
   const json = (await res.json()) as { access_token: string; expires_in: number };
   cachedToken = { token: json.access_token, expiresAt: Date.now() + json.expires_in * 1000 };
   return json.access_token;
-}
-
-export interface PlaySubscriptionState {
-  active: boolean;
-  state: string;
-  expiryTime: string | null;
-  basePlanId: string | null;
-  linkedPurchaseToken: string | null;
-  acknowledged: boolean;
 }
 
 /** قراءة حالة الاشتراك من Google Play باستخدام purchaseToken. */
@@ -96,27 +88,9 @@ export async function getSubscriptionState(purchaseToken: string): Promise<PlayS
   const token = await getAccessToken();
   const url = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PLAY_PACKAGE_NAME}/purchases/subscriptionsv2/tokens/${encodeURIComponent(purchaseToken)}`;
   const res = await fetch(url, { headers: { authorization: `Bearer ${token}` } });
-  if (!res.ok) throw new Error(`فشل التحقق من الشراء: ${res.status} ${await res.text()}`);
+  if (!res.ok) throw new Error(`فشل التحقق من الشراء: ${res.status}`);
 
-  /* eslint-disable @typescript-eslint/no-explicit-any */
-  const data = (await res.json()) as any;
-  const line = data.lineItems?.[0] ?? {};
-  const state: string = data.subscriptionState ?? "SUBSCRIPTION_STATE_UNSPECIFIED";
-  const expiry: string | null = line.expiryTime ?? null;
-  const active =
-    (state === "SUBSCRIPTION_STATE_ACTIVE" ||
-      state === "SUBSCRIPTION_STATE_IN_GRACE_PERIOD" ||
-      state === "SUBSCRIPTION_STATE_CANCELED") &&
-    (!expiry || new Date(expiry).getTime() > Date.now());
-
-  return {
-    active,
-    state,
-    expiryTime: expiry,
-    basePlanId: line.offerDetails?.basePlanId ?? null,
-    linkedPurchaseToken: data.linkedPurchaseToken ?? null,
-    acknowledged: data.acknowledgementState === "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED",
-  };
+  return normalizePlaySubscription(await res.json());
 }
 
 /** إقرار استلام الشراء (Google Play يلغي الشراء غير المُقَر خلال 3 أيام). */
@@ -131,7 +105,7 @@ export async function acknowledgeSubscription(
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
     body: "{}",
   });
-  if (!res.ok && res.status !== 400) {
-    throw new Error(`فشل إقرار الشراء: ${res.status} ${await res.text()}`);
+  if (!res.ok) {
+    throw new Error(`فشل إقرار الشراء: ${res.status}`);
   }
 }

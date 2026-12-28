@@ -35,9 +35,13 @@ export const Route = createFileRoute("/api/public/play-rtdn")({
           const { getSubscriptionState } = await import("@/lib/billing/google-play.server");
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const state = await getSubscriptionState(purchaseToken);
-          await supabaseAdmin
+          const { planFromBasePlan, PLAN_AMOUNT_USD } = await import("@/lib/billing/products");
+          const plan = planFromBasePlan(state.basePlanId);
+          const { error } = await supabaseAdmin
             .from("subscriptions")
             .update({
+              plan,
+              amount_usd: PLAN_AMOUNT_USD[plan],
               status: state.active ? "active" : "expired",
               current_period_end: state.expiryTime,
               note: `Google Play RTDN: ${state.state}`,
@@ -45,6 +49,7 @@ export const Route = createFileRoute("/api/public/play-rtdn")({
             })
             .eq("provider", "google_play")
             .eq("provider_subscription_id", purchaseToken);
+          if (error) throw new Error("Subscription update failed");
         } catch (e) {
           console.error("[play-rtdn]", e);
           return new Response("error", { status: 500 });
