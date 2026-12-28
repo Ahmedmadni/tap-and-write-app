@@ -57,7 +57,7 @@
 3. أول تشغيل: اختر **Standard** → **Next** → يحمّل SDK + Emulator + JDK.
 4. بعد ما يخلص، من الشاشة الترحيبية (**Welcome to Android Studio**):
    - اضغط **More Actions** → **SDK Manager**.
-   - تبويب **SDK Platforms**: فعّل **Android 14 (UpsideDownCake, API 34)** على الأقل.
+   - تبويب **SDK Platforms**: فعّل **Android 16 (API 36)** على الأقل.
    - تبويب **SDK Tools**: تأكد مفعّل:
      - Android SDK Build-Tools
      - Android SDK Platform-Tools
@@ -361,3 +361,10 @@ Monetize → Products → **Subscriptions** → Create subscription:
 bun run build:mobile
 cd android && ./gradlew bundleRelease
 ```
+
+### فحص Android في GitHub Actions (مسودة المراجعة)
+
+يُنشئ فحص `Android NFC PRO package and offline smoke` نسخة Debug من الحزمة المحلية، ويتحقق من اسم الحزمة والإصدار وبصمة SHA-256، ثم يشغّل اختبارات Android الفعلية على محاكي API 35 (وضع الطيران مع إيقاف Wi-Fi والبيانات). يختبر فتح الرئيسية والقراءة والكتابة والسجل وإعادة فتح التطبيق. ملف `nfc-pro-debug-0.01` يتاح من Artifacts فقط إذا اكتمل الفحص بنجاح.
+
+**لا يُعد ذلك قبولًا لوظائف NFC المادية أو الشراء:** على هاتف يدعم NFC، ثبّت الـAPK الجديد واختبر فتح الصفحات في وضع الطيران (فعّل NFC يدويًا إذا عطّله النظام)، قراءة بطاقة NDEF وكتابة نص تجريبي على بطاقة قابلة للكتابة مخصصة للاختبار، إعادة القراءة والتحقق من السجل بعد إعادة التشغيل. لا تختبر القفل النهائي إلا على بطاقة اختبار قابلة للاستغناء عنها. تحقق من الشراء والاستعادة فقط في بيئة الاختبار المخصصة في Google Play بعد إعداد التوقيع والحساب. هذه النسخة Debug وليست إصدارًا منشورًا.
+
