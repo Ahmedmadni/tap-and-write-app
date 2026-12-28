@@ -80,6 +80,7 @@ function ReadPage() {
   return (
     <AppShell title="قراءة بطاقة" icon={ScanLine}>
       <SupportBanner />
+      <p aria-live="polite" className="sr-only">{result ? "تمت قراءة البطاقة بنجاح." : ""}</p>
 
       {!result && (
         <button
