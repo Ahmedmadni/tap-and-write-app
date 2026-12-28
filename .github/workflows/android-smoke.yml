@@ -56,8 +56,7 @@ jobs:
             adb shell svc wifi disable
             adb shell svc data disable
             test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
-            cd android
-            bash gradlew --no-daemon :app:connectedDebugAndroidTest
+            cd android && bash gradlew --no-daemon :app:connectedDebugAndroidTest
       - name: Upload debug APK for physical-device review
         if: success()
         uses: actions/upload-artifact@v4
