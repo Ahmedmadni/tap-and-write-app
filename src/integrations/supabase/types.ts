@@ -114,6 +114,14 @@ export type Database = {
         Returns: boolean
       }
       is_premium: { Args: { _user_id: string }; Returns: boolean }
+      admin_set_manual_subscription: {
+        Args: { _user_id: string; _plan: string }
+        Returns: undefined
+      }
+      admin_cancel_manual_subscription: {
+        Args: { _user_id: string }
+        Returns: undefined
+      }
       record_verified_play_purchase: {
         Args: {
           _user_id: string

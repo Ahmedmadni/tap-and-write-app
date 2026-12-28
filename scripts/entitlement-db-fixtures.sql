@@ -51,3 +51,40 @@ BEGIN
   END IF;
 END $$;
 RESET ROLE;
+
+-- An explicit administrator can grant/revoke manual entitlements, not alter paid ones.
+INSERT INTO auth.users (id,email,raw_user_meta_data)
+VALUES ('00000000-0000-0000-0000-000000000003','fixture-admin@example.invalid','{}');
+INSERT INTO public.user_roles(user_id,role)
+VALUES ('00000000-0000-0000-0000-000000000003','admin');
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',false);
+SELECT public.admin_set_manual_subscription('00000000-0000-0000-0000-000000000002','monthly');
+SELECT public.admin_cancel_manual_subscription('00000000-0000-0000-0000-000000000002');
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.admin_set_manual_subscription('00000000-0000-0000-0000-000000000001','monthly');
+    RAISE EXCEPTION 'Expected provider ownership guard';
+  EXCEPTION WHEN invalid_parameter_value THEN NULL;
+  END;
+END $$;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false);
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.admin_set_manual_subscription('00000000-0000-0000-0000-000000000002','monthly');
+    RAISE EXCEPTION 'Expected role guard';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END $$;
+RESET ROLE;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.subscriptions
+      WHERE user_id='00000000-0000-0000-0000-000000000002' AND provider='manual' AND status='canceled')
+      OR NOT EXISTS (SELECT 1 FROM public.subscriptions
+      WHERE user_id='00000000-0000-0000-0000-000000000001' AND provider='google_play' AND plan='yearly' AND status='active') THEN
+    RAISE EXCEPTION 'Manual and provider-managed state not preserved';
+  END IF;
+END $$;

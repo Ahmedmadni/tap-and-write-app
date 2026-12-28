@@ -87,3 +87,53 @@ REVOKE ALL ON FUNCTION public.record_verified_play_purchase(uuid,text,text,text,
 FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.record_verified_play_purchase(uuid,text,text,text,text,timestamptz,text)
 TO service_role;
+
+-- Admin-facing manual entitlement operations are explicit and role-checked.
+-- No general authenticated write grant, no override of provider-managed rows.
+CREATE OR REPLACE FUNCTION public.admin_set_manual_subscription(_user_id uuid, _plan text)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  affected integer;
+BEGIN
+  IF auth.uid() IS NULL OR NOT public.has_role(auth.uid(), 'admin') THEN
+    RAISE EXCEPTION 'Administrator role required' USING ERRCODE = '42501';
+  END IF;
+  IF _user_id IS NULL OR _plan IS NULL OR _plan NOT IN ('monthly','yearly') THEN
+    RAISE EXCEPTION 'Invalid manual plan' USING ERRCODE = '22023';
+  END IF;
+  INSERT INTO public.subscriptions (user_id, plan, status, current_period_end, amount_usd, provider)
+  VALUES (_user_id, _plan, 'active',
+    now() + (CASE WHEN _plan = 'monthly' THEN interval '1 month' ELSE interval '1 year' END),
+    CASE WHEN _plan = 'monthly' THEN 2 ELSE 10 END, 'manual')
+  ON CONFLICT (user_id) DO UPDATE SET plan = EXCLUDED.plan, status = EXCLUDED.status,
+    current_period_end = EXCLUDED.current_period_end, amount_usd = EXCLUDED.amount_usd,
+    provider = 'manual', provider_subscription_id = NULL
+  WHERE subscriptions.provider IS NULL OR subscriptions.provider = 'manual';
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> 1 THEN
+    RAISE EXCEPTION 'Provider-managed subscription cannot be overridden' USING ERRCODE = '22023';
+  END IF;
+END
+$$;
+
+CREATE OR REPLACE FUNCTION public.admin_cancel_manual_subscription(_user_id uuid)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  affected integer;
+BEGIN
+  IF auth.uid() IS NULL OR NOT public.has_role(auth.uid(), 'admin') THEN
+    RAISE EXCEPTION 'Administrator role required' USING ERRCODE = '42501';
+  END IF;
+  UPDATE public.subscriptions SET status='canceled'
+  WHERE user_id = _user_id AND provider = 'manual';
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> 1 THEN
+    RAISE EXCEPTION 'Manual subscription not found' USING ERRCODE = '22023';
+  END IF;
+END
+$$;
+
+REVOKE ALL ON FUNCTION public.admin_set_manual_subscription(uuid,text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.admin_cancel_manual_subscription(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_set_manual_subscription(uuid,text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_cancel_manual_subscription(uuid) TO authenticated;
