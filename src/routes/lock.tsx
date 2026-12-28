@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/nfc/AppShell";
 import { ScanOverlay } from "@/components/nfc/ScanOverlay";
 import { SupportBanner } from "@/components/nfc/SupportBanner";
-import { checkNfcSupport, friendlyError } from "@/lib/nfc/support";
+import { checkNfcSupportAsync, friendlyError, isCapacitorNative } from "@/lib/nfc/support";
 import { makeReadOnly } from "@/lib/nfc/adapter";
 import { addHistory } from "@/lib/storage/history";
 
@@ -24,15 +24,17 @@ export const Route = createFileRoute("/lock")({
 
 function LockPage() {
   const [confirmed, setConfirmed] = useState(false);
+  const [native, setNative] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   async function run() {
+    if (isCapacitorNative()) return;
     setError(null);
     setDone(false);
-    const sup = checkNfcSupport();
+    const sup = await checkNfcSupportAsync();
     if (sup.status !== "ok") {
       setError(sup.status === "ssr" ? "" : (sup as { message: string }).message);
       return;
@@ -51,11 +53,19 @@ function LockPage() {
     }
   }
 
-  useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(() => {
+    setNative(isCapacitorNative());
+    return () => abortRef.current?.abort();
+  }, []);
 
   return (
     <AppShell title="قفل البطاقة" icon={Lock}>
       <SupportBanner />
+      {native === true && (
+        <p role="status" className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+          قفل البطاقة غير مدعوم في تطبيق NFC الأصلي حالياً.
+        </p>
+      )}
 
       <div className="flex gap-3 rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm">
         <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
@@ -68,6 +78,7 @@ function LockPage() {
         <input
           type="checkbox"
           checked={confirmed}
+          disabled={native !== false}
           onChange={(e) => setConfirmed(e.target.checked)}
           className="mt-0.5 h-4 w-4"
         />
@@ -87,7 +98,8 @@ function LockPage() {
 
       <button
         onClick={run}
-        disabled={!confirmed}
+        data-nfc-lock-action
+        disabled={native !== false || !confirmed}
         className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-destructive py-4 text-base font-semibold text-destructive-foreground shadow-lg shadow-destructive/30 active:scale-[0.98] disabled:opacity-50"
       >
         <Lock className="h-5 w-5" /> {error ? "إعادة محاولة القفل" : "قفل نهائي"}

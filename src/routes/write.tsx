@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/nfc/AppShell";
 import { ScanOverlay } from "@/components/nfc/ScanOverlay";
 import { SupportBanner } from "@/components/nfc/SupportBanner";
-import { checkNfcSupport, friendlyError } from "@/lib/nfc/support";
+import { checkNfcSupportAsync, friendlyError } from "@/lib/nfc/support";
 import { buildRecord, estimateSize } from "@/lib/nfc/writer";
 import { writeRecords } from "@/lib/nfc/adapter";
 import { CHIP_PRESETS } from "@/lib/nfc/decoder";
@@ -201,7 +201,7 @@ function WritePage() {
   async function start() {
     setError(null);
     setDone(false);
-    const sup = checkNfcSupport();
+    const sup = await checkNfcSupportAsync();
     if (sup.status !== "ok") {
       setError(sup.status === "ssr" ? "" : (sup as { message: string }).message);
       return;

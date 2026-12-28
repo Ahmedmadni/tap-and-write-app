@@ -38,6 +38,15 @@ public class OfflinePagesTest {
         assertEquals("Expected page " + path + " with title " + title, "true", evaluate(scenario, js));
     }
 
+    private static void expectJs(ActivityScenario<MainActivity> scenario, String expression, String reason) throws Exception {
+        long deadline = SystemClock.elapsedRealtime() + 30_000;
+        do {
+            if ("true".equals(evaluate(scenario, expression))) return;
+            SystemClock.sleep(250);
+        } while (SystemClock.elapsedRealtime() < deadline);
+        assertEquals(reason, "true", evaluate(scenario, expression));
+    }
+
     private static void click(ActivityScenario<MainActivity> scenario, String path) throws Exception {
         assertEquals("Visible local navigation to " + path, "true",
                 evaluate(scenario, "(() => { const link = document.querySelector('a[href=\"" + path +
@@ -50,6 +59,7 @@ public class OfflinePagesTest {
             expectPage(scenario, "/", "NFC Tools");
             click(scenario, "/read");
             expectPage(scenario, "/read", "قراءة بطاقة");
+            expectJs(scenario, "Boolean(document.querySelector(\'[data-nfc-platform=\\\"native\\\"]\'))", "Packaged native NFC plugin responds to the supported-device probe");
             click(scenario, "/");
             expectPage(scenario, "/", "NFC Tools");
             click(scenario, "/write");
@@ -58,6 +68,11 @@ public class OfflinePagesTest {
             expectPage(scenario, "/", "NFC Tools");
             click(scenario, "/history");
             expectPage(scenario, "/history", "السجل");
+            click(scenario, "/");
+            expectPage(scenario, "/", "NFC Tools");
+            click(scenario, "/lock");
+            expectPage(scenario, "/lock", "قفل البطاقة");
+            expectJs(scenario, "Boolean(document.querySelector(\'[data-nfc-lock-action]:disabled\') && document.body.innerText.includes(\'غير مدعوم في تطبيق NFC الأصلي\'))", "Unsupported native lock action must remain disabled and clearly explained");
         }
         // Launch a second Activity after the first has closed. Offline CI checks both launches.
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {

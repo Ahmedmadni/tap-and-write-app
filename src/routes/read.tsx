@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/nfc/AppShell";
 import { ScanOverlay } from "@/components/nfc/ScanOverlay";
 import { SupportBanner } from "@/components/nfc/SupportBanner";
-import { checkNfcSupport, friendlyError } from "@/lib/nfc/support";
+import { checkNfcSupportAsync, friendlyError } from "@/lib/nfc/support";
 import { guessChipFromUid } from "@/lib/nfc/decoder";
 import { startRead } from "@/lib/nfc/adapter";
 import type { ScanResult } from "@/lib/nfc/types";
@@ -34,7 +34,7 @@ function ReadPage() {
   async function start() {
     setError(null);
     setSaved(false);
-    const sup = checkNfcSupport();
+    const sup = await checkNfcSupportAsync();
     if (sup.status !== "ok") {
       setError(sup.status === "ssr" ? "" : (sup as { message: string }).message);
       return;

@@ -38,14 +38,15 @@ async function tryLoadNativePlugin(): Promise<NativePlugin | null> {
   if (cachedNativePlugin) return cachedNativePlugin;
   try {
     if (typeof window === "undefined") return null;
-    const capName = "@capacitor/core";
-    const cap = await import(/* @vite-ignore */ capName).catch(() => null);
+    // Literal imports are resolved by Vite into packaged WebView chunks.
+    const cap = await import("@capacitor/core").catch(() => null);
     const Capacitor = (cap as { Capacitor?: { isNativePlatform: () => boolean } } | null)
       ?.Capacitor;
     if (!Capacitor?.isNativePlatform?.()) return null;
-    const pluginName = "@exxili/capacitor-nfc";
-    const mod = (await import(/* @vite-ignore */ pluginName).catch(() => null)) as NativePlugin | null;
+    const mod = (await import("@exxili/capacitor-nfc").catch(() => null)) as unknown as NativePlugin | null;
     if (!mod?.NFC) return null;
+    // Confirm the native bridge responds even on an emulator with no NFC hardware.
+    await mod.NFC.isSupported();
     cachedNativePlugin = mod;
     return mod;
   } catch {
@@ -67,6 +68,16 @@ export async function getPlatform(): Promise<Platform> {
   }
   cachedPlatform = "unavailable";
   return "unavailable";
+}
+
+/** Query hardware support without starting or changing a tag operation. */
+export async function isNativeNfcSupported(): Promise<boolean> {
+  if ((await getPlatform()) !== "native" || !cachedNativePlugin) return false;
+  try {
+    return (await cachedNativePlugin.NFC.isSupported()).supported === true;
+  } catch {
+    return false;
+  }
 }
 
 export interface ReadOptions {
