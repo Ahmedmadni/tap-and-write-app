@@ -29,7 +29,7 @@ jobs:
           bun run build:mobile
       - name: Assemble debug APK and test APK
         working-directory: android
-        run: bash gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+        run: bash gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
       - name: Verify APK identity and SHA-256
         run: |
           set -euo pipefail
@@ -57,7 +57,7 @@ jobs:
             adb shell svc data disable
             test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
             cd android
-            bash gradlew --no-daemon connectedDebugAndroidTest
+            bash gradlew --no-daemon :app:connectedDebugAndroidTest
       - name: Upload debug APK for physical-device review
         if: success()
         uses: actions/upload-artifact@v4
