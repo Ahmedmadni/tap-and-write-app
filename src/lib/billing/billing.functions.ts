@@ -7,7 +7,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PLAY_SUBSCRIPTION_ID, PLAN_AMOUNT_USD, planFromBasePlan } from "./products";
 
 const purchaseSchema = z.object({
-  productId: z.literal(PLAY_SUBSCRIPTION_ID),
+  productId: z.string().refine((value): boolean => value === PLAY_SUBSCRIPTION_ID, "منتج اشتراك غير صالح"),
   purchaseToken: z.string().min(10).max(4096),
   // Old clients may supply these fields; only Google response metadata is authoritative.
   basePlanId: z.string().nullable().optional(),
