@@ -13,6 +13,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "NFC PRO — قارئ وكاتب بطاقات NFC" },
       { property: "og:description", content: "قراءة وكتابة وتهيئة وقفل بطاقات NFC وحفظ سجل العمليات محلياً." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://tap-and-write-app.lovable.app" },
       { name: "twitter:card", content: "summary" },
       {
         name: "description",
