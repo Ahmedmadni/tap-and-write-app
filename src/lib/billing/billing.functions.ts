@@ -1,16 +1,15 @@
 /**
- * دوال الخادم الخاصة بمدفوعات Google Play.
- * - verifyPlayPurchase: يتحقق من purchaseToken لدى Google ثم يفعّل/يحدّث اشتراك المستخدم.
- * - syncPlaySubscription: إعادة فحص الاشتراك الحالي للمستخدم (استعادة المشتريات).
+ * Server-owned verification and entitlement persistence for Google Play purchases.
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { planFromBasePlan, PLAN_AMOUNT_USD } from "./products";
+import { PLAY_SUBSCRIPTION_ID, PLAN_AMOUNT_USD, planFromBasePlan } from "./products";
 
 const purchaseSchema = z.object({
-  productId: z.string().min(1),
-  purchaseToken: z.string().min(10),
+  productId: z.string().refine((value): boolean => value === PLAY_SUBSCRIPTION_ID, "منتج اشتراك غير صالح"),
+  purchaseToken: z.string().min(10).max(4096),
+  // Old clients may supply these fields; only Google response metadata is authoritative.
   basePlanId: z.string().nullable().optional(),
   orderId: z.string().nullable().optional(),
 });
@@ -21,39 +20,26 @@ export const verifyPlayPurchase = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { getSubscriptionState, acknowledgeSubscription } = await import("./google-play.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
     const state = await getSubscriptionState(data.purchaseToken);
-    const plan = planFromBasePlan(data.basePlanId ?? state.basePlanId);
+    const plan = planFromBasePlan(state.basePlanId);
 
+    // Claim ownership and save the entitlement atomically. A persistence error must
+    // not be treated as a completed purchase or cause the client to finish it.
+    const { error } = await supabaseAdmin.rpc("record_verified_play_purchase", {
+      _user_id: context.userId as string,
+      _purchase_token: data.purchaseToken,
+      _linked_token: state.linkedPurchaseToken,
+      _plan: plan,
+      _status: state.active ? "active" : "expired",
+      _expiry: state.expiryTime,
+      _note: "Google Play: " + state.state,
+    });
+    if (error) throw new Error("تعذّر حفظ اشتراك Google Play للحساب الحالي");
+
+    // Never acknowledge until the purchase has been verified and assigned.
     if (state.active && !state.acknowledged) {
-      await acknowledgeSubscription(data.productId, data.purchaseToken);
+      await acknowledgeSubscription(PLAY_SUBSCRIPTION_ID, data.purchaseToken);
     }
-
-    const userId = context.userId as string;
-    const row = {
-      user_id: userId,
-      plan,
-      status: state.active ? "active" : "expired",
-      current_period_end: state.expiryTime,
-      provider: "google_play",
-      provider_subscription_id: data.purchaseToken,
-      amount_usd: PLAN_AMOUNT_USD[plan],
-      note: `Google Play: ${state.state}${data.orderId ? ` (${data.orderId})` : ""}`,
-      updated_at: new Date().toISOString(),
-    };
-
-    const existing = await supabaseAdmin
-      .from("subscriptions")
-      .select("id")
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    if (existing.data?.id) {
-      await supabaseAdmin.from("subscriptions").update(row).eq("id", existing.data.id);
-    } else {
-      await supabaseAdmin.from("subscriptions").insert(row);
-    }
-
     return { active: state.active, plan, expiresAt: state.expiryTime, state: state.state };
   });
 
@@ -62,28 +48,34 @@ export const syncPlaySubscription = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const { getSubscriptionState } = await import("./google-play.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
     const userId = context.userId as string;
-    const { data: sub } = await supabaseAdmin
+    const { data: sub, error: loadError } = await supabaseAdmin
       .from("subscriptions")
       .select("id, provider, provider_subscription_id")
       .eq("user_id", userId)
       .maybeSingle();
+    if (loadError) throw new Error("تعذّر قراءة الاشتراك");
 
     if (!sub?.provider_subscription_id || sub.provider !== "google_play") {
       return { active: false, synced: false };
     }
 
     const state = await getSubscriptionState(sub.provider_subscription_id);
-    await supabaseAdmin
+    const plan = planFromBasePlan(state.basePlanId);
+    const { data: updated, error: saveError } = await supabaseAdmin
       .from("subscriptions")
       .update({
+        plan,
+        amount_usd: PLAN_AMOUNT_USD[plan],
         status: state.active ? "active" : "expired",
         current_period_end: state.expiryTime,
-        note: `Google Play: ${state.state}`,
+        note: "Google Play: " + state.state,
         updated_at: new Date().toISOString(),
       })
-      .eq("id", sub.id);
-
+      .eq("id", sub.id)
+      .eq("provider_subscription_id", sub.provider_subscription_id)
+      .select("id")
+      .maybeSingle();
+    if (saveError || !updated) throw new Error("تعذّر تحديث الاشتراك الحالي");
     return { active: state.active, synced: true };
   });

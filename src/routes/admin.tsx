@@ -4,7 +4,6 @@ import { ShieldCheck, RefreshCw, Search } from "lucide-react";
 import { AppShell } from "@/components/nfc/AppShell";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth/AuthProvider";
-import { PRICING } from "@/lib/premium/gate";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -35,13 +34,6 @@ interface SubRow {
   provider: string | null;
 }
 
-function planEnd(plan: "monthly" | "yearly"): string {
-  const d = new Date();
-  if (plan === "yearly") d.setFullYear(d.getFullYear() + 1);
-  else d.setMonth(d.getMonth() + 1);
-  return d.toISOString();
-}
-
 function AdminPage() {
   const navigate = useNavigate();
   const { loading, user, isAdmin } = useAuth();
@@ -49,6 +41,7 @@ function AdminPage() {
   const [subs, setSubs] = useState<SubRow[]>([]);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<{ kind: "error" | "success"; text: string } | null>(null);
 
   useEffect(() => {
     if (loading) return;
@@ -62,6 +55,11 @@ function AdminPage() {
       supabase.from("profiles").select("id,email,full_name,created_at").order("created_at", { ascending: false }),
       supabase.from("subscriptions").select("user_id,plan,status,current_period_end,amount_usd,provider"),
     ]);
+    if (p.error || s.error) {
+      setNotice({ kind: "error", text: "تعذّر تحميل بيانات الإدارة." });
+      setBusy(false);
+      return;
+    }
     setProfiles((p.data as ProfileRow[]) ?? []);
     setSubs((s.data as SubRow[]) ?? []);
     setBusy(false);
@@ -86,22 +84,28 @@ function AdminPage() {
     .reduce((sum, s) => sum + (s.amount_usd ?? (s.plan === "yearly" ? 10 : 2)), 0);
 
   async function activate(userId: string, plan: "monthly" | "yearly") {
-    await supabase.from("subscriptions").upsert(
-      {
-        user_id: userId,
-        plan,
-        status: "active",
-        current_period_end: planEnd(plan),
-        amount_usd: PRICING[plan].price,
-        provider: "manual",
-      },
-      { onConflict: "user_id" },
-    );
+    setNotice(null);
+    setBusy(true);
+    const { error } = await supabase.rpc("admin_set_manual_subscription", { _user_id: userId, _plan: plan });
+    if (error) {
+      setNotice({ kind: "error", text: "تعذّر تفعيل الاشتراك اليدوي." });
+      setBusy(false);
+      return;
+    }
+    setNotice({ kind: "success", text: "تم تفعيل الاشتراك اليدوي." });
     await load();
   }
 
   async function deactivate(userId: string) {
-    await supabase.from("subscriptions").update({ status: "canceled" }).eq("user_id", userId);
+    setNotice(null);
+    setBusy(true);
+    const { error } = await supabase.rpc("admin_cancel_manual_subscription", { _user_id: userId });
+    if (error) {
+      setNotice({ kind: "error", text: "تعذّر إيقاف الاشتراك اليدوي." });
+      setBusy(false);
+      return;
+    }
+    setNotice({ kind: "success", text: "تم إيقاف الاشتراك اليدوي." });
     await load();
   }
 
@@ -110,6 +114,7 @@ function AdminPage() {
   return (
     <AppShell title="لوحة التحكم" icon={ShieldCheck} adsDisabled>
       <div className="space-y-4">
+        {notice && <p role={notice.kind === "error" ? "alert" : "status"} className="rounded-xl border border-border bg-card p-3 text-sm">{notice.text}</p>}
         <div className="grid grid-cols-3 gap-2">
           {[
             { label: "المستخدمون", value: profiles.length },
@@ -145,6 +150,7 @@ function AdminPage() {
         <div className="space-y-2">
           {rows.map((p) => {
             const s = subByUser.get(p.id);
+            const managed = Boolean(s?.provider && s.provider !== "manual");
             const active = s?.status === "active" && (!s.current_period_end || new Date(s.current_period_end) > new Date());
             return (
               <div key={p.id} className="rounded-2xl border border-border/60 bg-card p-3">
@@ -167,20 +173,24 @@ function AdminPage() {
                       }`
                     : "لا يوجد اشتراك"}
                 </p>
+                {managed && <p className="mt-1 text-xs text-muted-foreground">الاشتراك يُدار بواسطة مزوّد الدفع.</p>}
                 <div className="mt-2 flex gap-2">
                   <button
+                    disabled={busy || managed}
                     onClick={() => void activate(p.id, "monthly")}
                     className="flex-1 rounded-lg bg-secondary py-1.5 text-xs hover:bg-secondary/70"
                   >
                     تفعيل شهري
                   </button>
                   <button
+                    disabled={busy || managed}
                     onClick={() => void activate(p.id, "yearly")}
                     className="flex-1 rounded-lg bg-secondary py-1.5 text-xs hover:bg-secondary/70"
                   >
                     تفعيل سنوي
                   </button>
                   <button
+                    disabled={busy || s?.provider !== "manual"}
                     onClick={() => void deactivate(p.id)}
                     className="flex-1 rounded-lg bg-destructive/10 py-1.5 text-xs text-destructive"
                   >
