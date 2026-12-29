@@ -6,7 +6,7 @@ export type NfcSupport =
   | { status: "insecure"; message: string }
   | { status: "unsupported"; message: string };
 
-function isCapacitorNative(): boolean {
+export function isCapacitorNative(): boolean {
   if (typeof window === "undefined") return false;
   const w = window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } };
   return !!w.Capacitor?.isNativePlatform?.();
@@ -39,6 +39,20 @@ export function checkNfcSupport(): NfcSupport {
   }
 
   return { status: "ok" };
+}
+
+/** A native WebView is not proof that NFC hardware/the bridge is available. */
+export async function checkNfcSupportAsync(): Promise<NfcSupport> {
+  const current = checkNfcSupport();
+  if (current.status !== "ok" || !isCapacitorNative()) return current;
+  const { isNativeNfcSupported } = await import("./adapter");
+  if (!(await isNativeNfcSupported())) {
+    return {
+      status: "unsupported",
+      message: "خاصية NFC الأصلية غير متاحة على هذا الجهاز. تأكد من دعم الهاتف وتفعيل NFC.",
+    };
+  }
+  return current;
 }
 
 export function friendlyError(err: unknown): string {
