@@ -50,7 +50,11 @@ function ReadPage() {
           setScanning(false);
           ctrl.abort();
         },
-        onError: () => setError("تعذّر قراءة البطاقة، حاول مرة أخرى."),
+        onError: () => {
+          setError("تعذّر قراءة البطاقة، حاول مرة أخرى.");
+          setScanning(false);
+          ctrl.abort();
+        },
       });
     } catch (err) {
       setScanning(false);
