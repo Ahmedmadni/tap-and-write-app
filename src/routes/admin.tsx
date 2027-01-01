@@ -4,6 +4,7 @@ import { ShieldCheck, RefreshCw, Search } from "lucide-react";
 import { AppShell } from "@/components/nfc/AppShell";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth/AuthProvider";
+import type { EntitlementRpc } from "@/lib/billing/entitlement-rpc.types";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -86,7 +87,7 @@ function AdminPage() {
   async function activate(userId: string, plan: "monthly" | "yearly") {
     setNotice(null);
     setBusy(true);
-    const { error } = await supabase.rpc("admin_set_manual_subscription", { _user_id: userId, _plan: plan });
+    const { error } = await (supabase.rpc as EntitlementRpc)("admin_set_manual_subscription", { _user_id: userId, _plan: plan });
     if (error) {
       setNotice({ kind: "error", text: "تعذّر تفعيل الاشتراك اليدوي." });
       setBusy(false);
@@ -99,7 +100,7 @@ function AdminPage() {
   async function deactivate(userId: string) {
     setNotice(null);
     setBusy(true);
-    const { error } = await supabase.rpc("admin_cancel_manual_subscription", { _user_id: userId });
+    const { error } = await (supabase.rpc as EntitlementRpc)("admin_cancel_manual_subscription", { _user_id: userId });
     if (error) {
       setNotice({ kind: "error", text: "تعذّر إيقاف الاشتراك اليدوي." });
       setBusy(false);

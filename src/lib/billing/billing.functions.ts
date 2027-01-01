@@ -5,6 +5,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PLAY_SUBSCRIPTION_ID, PLAN_AMOUNT_USD, planFromBasePlan } from "./products";
+import type { EntitlementRpc } from "./entitlement-rpc.types";
 
 const purchaseSchema = z.object({
   productId: z.string().refine((value): boolean => value === PLAY_SUBSCRIPTION_ID, "منتج اشتراك غير صالح"),
@@ -25,7 +26,7 @@ export const verifyPlayPurchase = createServerFn({ method: "POST" })
 
     // Claim ownership and save the entitlement atomically. A persistence error must
     // not be treated as a completed purchase or cause the client to finish it.
-    const { error } = await supabaseAdmin.rpc("record_verified_play_purchase", {
+    const { error } = await (supabaseAdmin.rpc as EntitlementRpc)("record_verified_play_purchase", {
       _user_id: context.userId as string,
       _purchase_token: data.purchaseToken,
       _linked_token: state.linkedPurchaseToken,
