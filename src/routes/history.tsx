@@ -407,6 +407,7 @@ function HistoryPage() {
               {isEditing ? (
                 <div className="mt-3 space-y-2">
                   <textarea
+                    aria-label="ملاحظة"
                     value={noteDraft}
                     onChange={(ev) => setNoteDraft(ev.target.value)}
                     placeholder="اكتب ملاحظتك…"
