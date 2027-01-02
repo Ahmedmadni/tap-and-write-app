@@ -435,7 +435,7 @@ function HistoryPage() {
                 </div>
               ) : (
                 e.note && (
-                  <p className="mt-2 rounded-lg border border-border/40 bg-background/40 p-2 text-xs text-foreground">
+                  <p className="mt-2 rounded-lg border border-border/40 bg-background/40 p-2 text-xs break-words text-foreground">
                     📝 {e.note}
                   </p>
                 )
